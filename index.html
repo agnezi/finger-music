@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Finger Music</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6'/><path d='M4 21 Q16 9 28 13' stroke='%23b79cff' stroke-width='5' fill='none' stroke-linecap='round'/><path d='M4 21 Q16 9 28 13' stroke='white' stroke-width='2' fill='none' stroke-linecap='round'/></svg>" />
+  </head>
+  <body>
+    <main id="stage">
+      <canvas id="camera"></canvas>
+      <canvas id="scene"></canvas>
+
+      <button id="clear" type="button" hidden>Limpar cordas <kbd>C</kbd></button>
+
+      <aside id="panel" aria-label="Rastreamento ao vivo" hidden>
+        <header><span>live tracking</span><span data-stat="fps"></span></header>
+        <dl class="counts">
+          <div><dt>mãos</dt><dd data-stat="hands"></dd></div>
+          <div><dt>pontos</dt><dd data-stat="points"></dd></div>
+          <div><dt>cordas</dt><dd data-stat="strings"></dd></div>
+        </dl>
+        <dl class="delays">
+          <div><dt>imagem</dt><dd data-stat="image"></dd></div>
+          <div><dt>detecção</dt><dd data-stat="detection"></dd></div>
+          <div><dt>som</dt><dd data-stat="audio"></dd></div>
+        </dl>
+        <ol data-log aria-hidden="true"></ol>
+      </aside>
+    </main>
+
+    <section id="intro">
+      <h1>Estique uma corda no ar e toque</h1>
+      <dl>
+        <div><dt>Criar</dt><dd>Junte polegar e indicador nas duas mãos e afaste uma da outra.</dd></div>
+        <div><dt>Tocar</dt><dd>Passe o indicador pela corda. Mais rápido soa mais forte.</dd></div>
+        <div><dt>Mudar a nota</dt><dd>Segure uma ponta e puxe. Corda longa é grave, curta é aguda.</dd></div>
+        <div><dt>Apagar</dt><dd>Encolha até ficar vermelha e solte.</dd></div>
+      </dl>
+      <button id="start" type="button">Começar</button>
+      <p id="message" role="status">O navegador vai pedir a câmera. A imagem não sai do seu computador.</p>
+    </section>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

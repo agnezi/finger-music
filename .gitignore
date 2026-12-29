@@ -1,0 +1,7 @@
+node_modules/
+dist/
+# Copiado de node_modules por scripts/copy-wasm.mjs
+public/wasm/
+.DS_Store
+*.log
+.env*
