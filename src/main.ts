@@ -19,6 +19,8 @@ const sceneContext = $<HTMLCanvasElement>('#scene').getContext('2d')!;
 const intro = $('#intro');
 const startButton = $<HTMLButtonElement>('#start');
 const message = $('#message');
+const controls = $('#controls');
+const playOnlyButton = $<HTMLButtonElement>('#play-only');
 const clearButton = $<HTMLButtonElement>('#clear');
 
 const useMouse = new URLSearchParams(location.search).get('debug') === 'mouse';
@@ -28,6 +30,7 @@ const sparks = new Sparks();
 
 let frame: Frame = { width: config.camera.width, height: config.camera.height };
 let strings: () => readonly AirString[] = introString;
+let locked = () => false;
 
 // ---------- desenho: cordas e faíscas, na taxa da tela ----------
 
@@ -53,7 +56,7 @@ function drawScene(now: number, before: number): void {
   sceneContext.setTransform(scale, 0, 0, scale, 0, 0);
   sceneContext.clearRect(0, 0, frame.width, frame.height);
   const unit = frame.width / 1280;
-  stringView.draw(sceneContext, strings(), now, unit);
+  stringView.draw(sceneContext, strings(), locked(), now, unit);
   sparks.draw(sceneContext, Math.min((now - before) / 1000, 0.05), unit);
   requestAnimationFrame((next) => drawScene(next, now));
 }
@@ -73,14 +76,25 @@ function play(player: Player) {
   const recentFrames: number[] = [];
   let lastStats = 0;
   strings = () => instrument.strings;
+  locked = () => instrument.playOnly;
 
+  const showMode = () => playOnlyButton.setAttribute('aria-pressed', String(instrument.playOnly));
+  const togglePlayOnly = () => {
+    instrument.setPlayOnly(!instrument.playOnly);
+    showMode();
+  };
   const clear = () => {
     instrument.clear();
     player.dampAll();
+    showMode();
   };
+  playOnlyButton.addEventListener('click', togglePlayOnly);
   clearButton.addEventListener('click', clear);
   addEventListener('keydown', (event) => {
-    if (event.key.toLowerCase() === 'c' && !event.metaKey && !event.ctrlKey) clear();
+    if (event.metaKey || event.ctrlKey || event.altKey || event.repeat) return;
+    const key = event.key.toLowerCase();
+    if (key === 'c') clear();
+    if (key === 't') togglePlayOnly();
   });
 
   const react = (event: InstrumentEvent) => {
@@ -219,7 +233,7 @@ async function start(): Promise<void> {
     }
   }
   intro.hidden = true;
-  clearButton.hidden = false;
+  controls.hidden = false;
   panel.show();
 }
 

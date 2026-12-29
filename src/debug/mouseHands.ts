@@ -23,7 +23,7 @@ export class MouseHands {
     };
     stage.addEventListener('pointermove', move);
     stage.addEventListener('pointerdown', (event) => {
-      if (event.target instanceof HTMLButtonElement) return;
+      if ((event.target as Element).closest('button')) return;
       stage.setPointerCapture(event.pointerId);
       move(event);
       this.pressed = true;

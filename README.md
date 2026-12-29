@@ -20,8 +20,9 @@ Use o alto-falante ou fone com fio. Bluetooth atrasa o som.
 | Criar uma corda | Junte polegar e indicador nas duas mãos, longe de outras cordas, e afaste uma da outra |
 | Tocar | Passe o indicador pela corda, com a mão aberta. Mais rápido soa mais forte |
 | Mudar a nota | Faça a pinça em uma ponta e puxe. Longa é grave (C3), curta é aguda (C6) |
+| Só tocar | Botão "Só tocar" ou tecla `T`. As cordas ficam travadas: nenhum gesto cria, move ou apaga, e a mão toca com os dedos em qualquer posição. `T` de novo volta ao normal |
 | Apagar uma corda | Encolha até ficar vermelha e solte |
-| Apagar todas | Botão "Limpar cordas" ou tecla `C` |
+| Apagar todas | Botão "Limpar cordas" ou tecla `C`. Também desliga o "Só tocar" |
 
 ## Ajustar a sensibilidade
 

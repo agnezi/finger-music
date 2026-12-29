@@ -34,9 +34,10 @@ export class StringView {
     this.vibrations.set(id, { startedAt: now, along, strength });
   }
 
-  draw(ctx: CanvasRenderingContext2D, strings: readonly AirString[], now: number, unit: number): void {
+  /** Com `locked`, as pontas perdem o brilho que convida a agarrar. */
+  draw(ctx: CanvasRenderingContext2D, strings: readonly AirString[], locked: boolean, now: number, unit: number): void {
     for (const string of strings) {
-      this.drawString(ctx, string, this.vibrations.get(string.id), string.doomed, now, unit);
+      this.drawString(ctx, string, this.vibrations.get(string.id), string.doomed, locked, now, unit);
       drawLabel(ctx, string, unit);
     }
     for (const id of this.vibrations.keys()) {
@@ -46,7 +47,7 @@ export class StringView {
 
   private drawString(
     ctx: CanvasRenderingContext2D, segment: Segment, vibration: Vibration | undefined,
-    doomed: boolean, now: number, unit: number,
+    doomed: boolean, locked: boolean, now: number, unit: number,
   ): void {
     const wave = vibration ? waveOf(segment, vibration, now, unit) : null;
     const glow = doomed ? '#ff2a2a' : '#9a7bff';
@@ -74,9 +75,11 @@ export class StringView {
     ctx.lineWidth = 3 * unit;
     ctx.stroke(main);
 
-    ctx.lineWidth = 1.5 * unit;
-    ctx.stroke(glint(segment.a, 10 * unit));
-    ctx.stroke(glint(segment.b, 10 * unit));
+    if (!locked) {
+      ctx.lineWidth = 1.5 * unit;
+      ctx.stroke(glint(segment.a, 10 * unit));
+      ctx.stroke(glint(segment.b, 10 * unit));
+    }
     ctx.restore();
   }
 }

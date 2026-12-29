@@ -11,7 +11,10 @@
       <canvas id="camera"></canvas>
       <canvas id="scene"></canvas>
 
-      <button id="clear" type="button" hidden>Limpar cordas <kbd>C</kbd></button>
+      <div id="controls" hidden>
+        <button id="play-only" type="button" aria-pressed="false">Só tocar <kbd>T</kbd></button>
+        <button id="clear" type="button">Limpar cordas <kbd>C</kbd></button>
+      </div>
 
       <aside id="panel" aria-label="Rastreamento ao vivo" hidden>
         <header><span>live tracking</span><span data-stat="fps"></span></header>
@@ -33,7 +36,7 @@
       <h1>Estique uma corda no ar e toque</h1>
       <dl>
         <div><dt>Criar</dt><dd>Junte polegar e indicador nas duas mãos e afaste uma da outra.</dd></div>
-        <div><dt>Tocar</dt><dd>Passe o indicador pela corda. Mais rápido soa mais forte.</dd></div>
+        <div><dt>Tocar</dt><dd>Passe o indicador pela corda. Mais rápido soa mais forte. A tecla T trava as cordas, para só tocar.</dd></div>
         <div><dt>Mudar a nota</dt><dd>Segure uma ponta e puxe. Corda longa é grave, curta é aguda.</dd></div>
         <div><dt>Apagar</dt><dd>Encolha até ficar vermelha e solte.</dd></div>
       </dl>

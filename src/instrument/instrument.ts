@@ -63,6 +63,7 @@ interface HandState {
 /** Transforma mãos em cordas e toques. Não conhece câmera, tela nem som. */
 export class Instrument {
   strings: AirString[] = [];
+  private locked = false;
   private hands = new Map<number, HandState>();
   private nextId = 1;
 
@@ -80,9 +81,27 @@ export class Instrument {
     return events;
   }
 
+  /** Apaga tudo e volta a permitir criar: sem cordas não há o que tocar. */
   clear(): void {
     this.strings = [];
+    this.letGo();
+    this.locked = false;
+  }
+
+  /** Só tocar: as cordas ficam travadas, e a mão toca com os dedos em qualquer posição. */
+  get playOnly(): boolean {
+    return this.locked;
+  }
+
+  setPlayOnly(on: boolean): void {
+    this.locked = on;
+    this.letGo();
+  }
+
+  /** Solta tudo sem esperar os dedos abrirem. A pinça atual só volta a valer depois de abrir. */
+  private letGo(): void {
     for (const hand of this.hands.values()) {
+      if (hand.grip.kind === 'holding') hand.blocked.set(hand.grip.string.id, 0);
       if (hand.grip.kind !== 'open') hand.grip = { kind: 'spent' };
     }
   }
@@ -117,6 +136,11 @@ export class Instrument {
     hand.gap = gap;
     const wasPinching = hand.grip.kind !== 'open';
     const pinching = isPinching(wasPinching, gap);
+
+    if (this.playOnly) {
+      hand.grip = { kind: pinching ? 'spent' : 'open' };
+      return;
+    }
 
     if (!pinching) {
       if (!wasPinching) return;
@@ -220,7 +244,7 @@ export class Instrument {
   }
 
   private updatePlucks(hand: HandState, points: HandPoints, now: number, events: InstrumentEvent[]): void {
-    if (hand.grip.kind !== 'open') return;
+    if (hand.grip.kind !== 'open' && !this.playOnly) return;
     const { clearDistance, cooldownMs, maxSpeed, minSpeed, minVelocity } = config.pluck;
     const { width } = this.frame;
     const tip = points[INDEX_TIP]!;

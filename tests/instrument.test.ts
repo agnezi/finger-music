@@ -303,3 +303,66 @@ describe('apagar', () => {
     expect(session.instrument.strings).toHaveLength(0);
   });
 });
+
+describe('só tocar', () => {
+  test('duas pinças que se afastam não criam corda', () => {
+    session.instrument.setPlayOnly(true);
+    const events = session.pullApart(at(400, 300), at(900, 300));
+    expect(session.instrument.strings).toHaveLength(0);
+    expect(events).toEqual([]);
+  });
+
+  test('pinça na ponta não move a corda', () => {
+    const string = session.createString(at(300, 300), at(900, 300));
+    const before = { ...string.b };
+    session.instrument.setPlayOnly(true);
+    session.drag(at(900, 300), at(600, 300));
+    expect(string.b).toEqual(before);
+    expect(string.held).toBe(false);
+  });
+
+  test('a mão com os dedos juntos também toca', () => {
+    session.createString(at(300, 300), at(900, 300));
+    session.instrument.setPlayOnly(true);
+    session.frame(left(at(600, 250), PINCH));
+    expect(plucks(session.frame(left(at(600, 350), PINCH)))).toHaveLength(1);
+  });
+
+  test('fechar os dedos no meio do toque não perde o toque', () => {
+    session.createString(at(300, 300), at(900, 300));
+    session.instrument.setPlayOnly(true);
+    session.frame(left(at(600, 250), OPEN));
+    expect(plucks(session.frame(left(at(600, 350), PINCH)))).toHaveLength(1);
+  });
+
+  test('ligar o modo segurando uma corda deixa a corda onde está, sem tocar', () => {
+    const string = session.createString(at(300, 300), at(900, 300));
+    session.drag(at(900, 300), at(800, 300));
+    session.instrument.setPlayOnly(true);
+    const events = [
+      ...session.frame(right(at(780, 290), PINCH)),
+      ...session.frame(right(at(750, 330), OPEN)),
+    ];
+    expect(plucks(events)).toHaveLength(0);
+    expect(string.held).toBe(false);
+    expect(distance(string.b, at(800, 300))).toBeLessThan(8);
+  });
+
+  test('desligar com as mãos em pinça só volta a criar depois de abrir os dedos', () => {
+    session.instrument.setPlayOnly(true);
+    session.pullApart(at(400, 300), at(900, 300));
+    session.instrument.setPlayOnly(false);
+    session.hold(5, left(at(400, 300), PINCH), right(at(900, 300), PINCH));
+    expect(session.instrument.strings).toHaveLength(0);
+    session.frame(left(at(400, 300), OPEN), right(at(900, 300), OPEN));
+    session.pullApart(at(400, 300), at(900, 300));
+    expect(session.instrument.strings).toHaveLength(1);
+  });
+
+  test('limpar desliga o modo, senão não daria para criar a próxima corda', () => {
+    session.createString(at(300, 300), at(900, 300));
+    session.instrument.setPlayOnly(true);
+    session.instrument.clear();
+    expect(session.instrument.playOnly).toBe(false);
+  });
+});
